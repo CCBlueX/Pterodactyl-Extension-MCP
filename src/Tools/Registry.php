@@ -62,6 +62,7 @@ final readonly class Registry
         Admin\ListEggs::class,
         Admin\CreateServer::class,
         Admin\UpdateServerBuild::class,
+        Admin\SetStartupCommand::class,
         Admin\SuspendServer::class,
         Admin\DeleteServer::class,
     ];

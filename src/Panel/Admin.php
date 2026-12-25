@@ -9,6 +9,7 @@ use Pterodactyl\Contracts\Servers\CreatesServers;
 use Pterodactyl\Contracts\Servers\DeletesServers;
 use Pterodactyl\Contracts\Servers\TogglesServerSuspension;
 use Pterodactyl\Contracts\Servers\UpdatesServerBuild;
+use Pterodactyl\Contracts\Servers\UpdatesServerStartup;
 use Pterodactyl\Facades\Activity;
 use Pterodactyl\Models\Allocation;
 use Pterodactyl\Models\Egg;
@@ -27,6 +28,7 @@ final readonly class Admin
     public function __construct(
         private CreatesServers $creator,
         private UpdatesServerBuild $builder,
+        private UpdatesServerStartup $startup,
         private TogglesServerSuspension $suspension,
         private DeletesServers $deleter,
     ) {}
@@ -166,6 +168,15 @@ final readonly class Admin
         $server = $this->builder->update($server, $input);
 
         Activity::event('admin:server.build')->subject($server)->property('name', $server->name)->log();
+
+        return $server;
+    }
+
+    public function updateStartup(Server $server, string $command): Server
+    {
+        $server = $this->startup->update($server, ['startup' => $command, 'skip_scripts' => $server->skip_scripts], User::USER_LEVEL_ADMIN);
+
+        Activity::event('admin:server.startup')->subject($server)->property('name', $server->name)->log();
 
         return $server;
     }
